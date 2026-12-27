@@ -42,11 +42,11 @@ All 10 test cases passed in ModelSim.
 
 **Transcript:**
 
-![Dual Issue Transcript](screenshots/dual_issue_transcript.png)
+![Dual Issue Transcript](<./evidence/Screenshot 2026-12-27 150024.png>)
 
 **Waveform:**
 
-![Dual Issue Waveform](screenshots/dual_issue_waveform.png)
+![Dual Issue Waveform](<./evidence/Screenshot 2026-12-27 150547.png>)
 
 
 ---
@@ -94,45 +94,18 @@ All four test scenarios passed in ModelSim.
 
 **Transcript:**
 
-![Completion Policy Transcript](screenshots/completion_policy_transcript.png)
+<table>
+  <tr>
+    <td align="center">
+      <img src="./evidence/Screenshot 2026-12-27 151936.png" width="100%"> 
+    </td>
+    <td align="center">
+      <img src="./evidence/Screenshot 2026-12-27 151946.png" width="100%">
+    </td>
+  </tr>
+</table>
 
 **Waveform:**
 
-![Completion Policy Waveform](screenshots/completion_policy_waveform.png)
+![Completion Policy Waveform](<./evidence/Screenshot 2026-12-27 151650.png>)
 
-
----
-
-## 3. How to Run the Tests
-
-Open ModelSim in the Milestone 2 directory.
-
-### Dual Issue Unit
-
-```tcl
-vlog dual_issue_unit.v
-vlog tb_dual_issue_unit.v
-vsim -gui work.tb_dual_issue_unit
-add wave -r /*
-run -all
-```
-
-### Completion Policy
-
-```tcl
-vlog completion_policy.v
-vlog tb_completion_policy.v
-vsim -gui work.tb_completion_policy
-add wave -r /*
-run -all
-```
-
-## 4. Overall Verification Summary
-
-| Module | Test Cases | Passed | Failed |
-|---|---:|---:|---:|
-| Dual Issue Unit | 10 | 10 | 0 |
-| Completion Policy | 4 | 4 | 0 |
-| **Total** | **14** | **14** | **0** |
-
-**Overall Status: PASS – All 14 test cases passed in ModelSim.**
