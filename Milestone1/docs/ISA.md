@@ -5,7 +5,7 @@
 ## Register conventions
 - R0-R31: 32-bit integer registers. R0 always reads 0 and ignores writes.
 - R1-R31: general purpose.
-- F0-F15: floating-point registers (planned).
+- Floating-point operands use R0-R31 (unified register file).
 - PC: byte address, starts at 0.
 
 ## Formats
