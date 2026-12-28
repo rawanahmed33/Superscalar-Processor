@@ -1,5 +1,3 @@
-
-// Small single-dispatch/single-wakeup reservation station.
 module reservation_station #(parameter N=4, TAGW=6, OPW=4, IDXW=2)(
  input wire clk, reset,
 
@@ -154,12 +152,9 @@ module reservation_station #(parameter N=4, TAGW=6, OPW=4, IDXW=2)(
 
     end
    end
-
-   // Issue an instruction
+   
    if(issue_ready && issue_valid)
     valid[issue_index] <= 0;
-
   end
  end
-
 endmodule
