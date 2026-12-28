@@ -12,3 +12,6 @@ Output:
 Covered: arithmetic and logic, signed immediates, load/store,
 forwarding, load-use stall, taken and not-taken branches,
 R0 and HALT.
+
+## Screenshot
+![Milestone 1 testbench passing](sim_pass.png)
