@@ -9,9 +9,13 @@ module free_list #(parameter PHYS=64, PW=6)(
   output reg  [PW-1:0] alloc_tag, alloc_tag2,
   // take back (from the reorder buffer at commit)
   input  wire          free_en, free_en2,
-  input  wire [PW-1:0] free_tag, free_tag2
+  input  wire [PW-1:0] free_tag, free_tag2,     // OLD register of the committing instruction
+  input  wire [PW-1:0] used_tag, used_tag2,     // NEW register of the committing instruction
+  input  wire          flush                    // wrong branch: cancel uncommitted allocations
 );
   reg [PHYS-1:0] free_bits;   // 1 = register is free
+  reg [PHYS-1:0] committed_free;   // free list counting committed instructions only
+  reg [PHYS-1:0] next_committed;
   integer i;
 
   // Find the two lowest free registers
@@ -26,16 +30,36 @@ module free_list #(parameter PHYS=64, PW=6)(
     end
   end
 
+  // committed list after this cycle's commits (older first, then younger)
+  always @* begin
+    next_committed = committed_free;
+    if (free_en) begin
+      next_committed[used_tag] = 1'b0;
+      if (free_tag != 0) next_committed[free_tag] = 1'b1;
+    end
+    if (free_en2) begin
+      next_committed[used_tag2] = 1'b0;
+      if (free_tag2 != 0) next_committed[free_tag2] = 1'b1;
+    end
+  end
+
   always @(posedge clk) begin
     if (reset) begin
       // P0-P31 hold R0-R31 at the start, so only P32 and up are free
-      for (i = 0; i < PHYS; i = i + 1) free_bits[i] <= (i >= 32);
+      for (i = 0; i < PHYS; i = i + 1) begin
+        free_bits[i]      <= (i >= 32);
+        committed_free[i] <= (i >= 32);
+      end
     end else begin
-      if (alloc_en  && alloc_valid)  free_bits[alloc_tag]  <= 1'b0;
-      if (alloc_en2 && alloc_valid2) free_bits[alloc_tag2] <= 1'b0;
-      // Any register except P0 (always zero) can come back
-      if (free_en  && free_tag  != 0 && free_tag  < PHYS) free_bits[free_tag]  <= 1'b1;
-      if (free_en2 && free_tag2 != 0 && free_tag2 < PHYS) free_bits[free_tag2] <= 1'b1;
+      committed_free <= next_committed;
+      if (flush) free_bits <= next_committed;
+      else begin
+        if (alloc_en  && alloc_valid)  free_bits[alloc_tag]  <= 1'b0;
+        if (alloc_en2 && alloc_valid2) free_bits[alloc_tag2] <= 1'b0;
+        // Any register except P0 (always zero) can come back
+        if (free_en  && free_tag  != 0) free_bits[free_tag]  <= 1'b1;
+        if (free_en2 && free_tag2 != 0) free_bits[free_tag2] <= 1'b1;
+      end
     end
   end
 endmodule
