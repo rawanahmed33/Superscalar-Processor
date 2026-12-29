@@ -61,7 +61,7 @@ Extended the scalar architecture to support issuing up to two compatible instruc
   - Policy A: In-order completion
   - Policy B: Out-of-order completion
 
-[View Milestone 2 README](./milestone2/README.md)
+[View Milestone 2 README](./Milestone2/README.md)
 
 ### Milestone 3 – Out-of-Order Execution
 
@@ -77,7 +77,7 @@ Introduced register renaming and dynamic instruction scheduling.
 
 Instructions can execute when their operands and resources are ready, while retirement follows program order to preserve architectural correctness.
 
-[View Milestone 3 README](./milestone3/README.md)
+[View Milestone 3 README](./Milestone3/README.md)
 
 ### Milestone 4 – Verification and Testing
 
