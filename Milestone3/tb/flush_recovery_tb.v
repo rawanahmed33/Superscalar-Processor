@@ -1,270 +1,185 @@
 
 `timescale 1ns/1ps
 
-module flush_recovery_tb;
+module rob_flush_recovery_tb;
 
-  reg clk, reset, flush;
+    reg clk = 0, reset = 1, flush = 0;
+    reg alloc_en = 0;
+    reg [5:0] alloc_arch_dst = 0, alloc_phys_dst = 0;
+    wire alloc_ready;
+    wire [2:0] alloc_id;
 
-  // Free List signals
-  reg alloc_en, alloc_en2;
-  wire alloc_valid, alloc_valid2;
-  wire [5:0] alloc_tag, alloc_tag2;
+    reg complete_en = 0;
+    reg [2:0] complete_id = 0;
+    reg [31:0] complete_value = 0;
 
-  reg free_en, free_en2;
-  reg [5:0] free_tag, free_tag2;
-  reg [5:0] used_tag, used_tag2;
+    reg commit_ready = 0;
+    wire commit_valid;
+    wire [2:0] commit_id;
+    wire [31:0] commit_value;
+    wire [5:0] commit_arch_dst, commit_phys_dst;
 
-  // RAT signals
-  reg [4:0] rs1, rt1, rd1;
-  reg rename_en1;
-  reg [5:0] new_tag1;
+    integer errors = 0;
 
-  reg [4:0] rs2, rt2, rd2;
-  reg rename_en2;
-  reg [5:0] new_tag2;
+    reorder_buffer rob (
+        .clk(clk), .reset(reset), .flush(flush),
+        .alloc_en(alloc_en),
+        .alloc_arch_dst(alloc_arch_dst),
+        .alloc_phys_dst(alloc_phys_dst),
+        .alloc_ready(alloc_ready), .alloc_id(alloc_id),
+        .complete_en(complete_en),
+        .complete_id(complete_id),
+        .complete_value(complete_value),
+        .commit_ready(commit_ready),
+        .commit_valid(commit_valid), .commit_id(commit_id),
+        .commit_value(commit_value),
+        .commit_arch_dst(commit_arch_dst),
+        .commit_phys_dst(commit_phys_dst)
+    );
 
-  wire [5:0] ps1, pt1, ps2, pt2;
-  wire [5:0] old_tag1, old_tag2;
+    always #5 clk = ~clk;
 
-  reg commit_en1, commit_en2;
-  reg [4:0] commit_rd1, commit_rd2;
-  reg [5:0] commit_tag1, commit_tag2;
+    task check;
+        input condition;
+        input [8*100-1:0] message;
+        begin
+            if (condition)
+                $display("PASS: %0s", message);
+            else begin
+                $display("FAIL: %0s", message);
+                errors = errors + 1;
+            end
+        end
+    endtask
 
-  integer errors;
+    initial begin
+        repeat (2) @(posedge clk);
+        @(negedge clk);
+        reset = 0;
+        #1;
 
-  // Free List
-  free_list FL (
-    .clk(clk),
-    .reset(reset),
-    .alloc_en(alloc_en),
-    .alloc_en2(alloc_en2),
-    .alloc_valid(alloc_valid),
-    .alloc_valid2(alloc_valid2),
-    .alloc_tag(alloc_tag),
-    .alloc_tag2(alloc_tag2),
-    .free_en(free_en),
-    .free_en2(free_en2),
-    .free_tag(free_tag),
-    .free_tag2(free_tag2),
-    .used_tag(used_tag),
-    .used_tag2(used_tag2),
-    .flush(flush)
-  );
+        check(alloc_ready && !commit_valid && alloc_id == 0,
+              "ROB resets correctly");
 
-  // Register Alias Table
-  register_alias_table RAT (
-    .clk(clk),
-    .reset(reset),
-    .flush(flush),
+        // Allocate two entries
+        @(negedge clk);
+        alloc_en = 1;
+        alloc_arch_dst = 1;
+        alloc_phys_dst = 32;
 
-    .rs1(rs1),
-    .rt1(rt1),
-    .rd1(rd1),
-    .rename_en1(rename_en1),
-    .new_tag1(new_tag1),
+        @(posedge clk); #1;
+        alloc_arch_dst = 2;
+        alloc_phys_dst = 33;
 
-    .rs2(rs2),
-    .rt2(rt2),
-    .rd2(rd2),
-    .rename_en2(rename_en2),
-    .new_tag2(new_tag2),
+        @(negedge clk);
+        check(alloc_id == 1, "Second allocation receives ID 1");
 
-    .ps1(ps1),
-    .pt1(pt1),
-    .ps2(ps2),
-    .pt2(pt2),
-    .old_tag1(old_tag1),
-    .old_tag2(old_tag2),
+        @(posedge clk); #1;
+        alloc_en = 0;
 
-    .commit_en1(commit_en1),
-    .commit_en2(commit_en2),
-    .commit_rd1(commit_rd1),
-    .commit_rd2(commit_rd2),
-    .commit_tag1(commit_tag1),
-    .commit_tag2(commit_tag2)
-  );
+        // Complete younger entry first
+        @(negedge clk);
+        complete_en = 1;
+        complete_id = 1;
+        complete_value = 200;
 
-  // Clock
-  always #5 clk = ~clk;
+        @(posedge clk); #1;
+        complete_en = 0;
 
-  // Check task
-  task check;
-    input condition;
-    input [8*100-1:0] message;
-    begin
-      if (condition) begin
-        $display("PASS: %0s", message);
-      end else begin
-        $display("FAIL: %0s", message);
-        errors = errors + 1;
-      end
+        check(!commit_valid, "Younger entry cannot commit first");
+
+        // Complete older entry
+        @(negedge clk);
+        complete_en = 1;
+        complete_id = 0;
+        complete_value = 100;
+
+        @(posedge clk); #1;
+        complete_en = 0;
+
+        check(commit_valid && commit_id == 0 && commit_value == 100,
+              "Older entry commits first");
+
+        // Commit both
+        @(negedge clk);
+        commit_ready = 1;
+
+        @(posedge clk); #1;
+        check(commit_valid && commit_id == 1 && commit_value == 200,
+              "Younger entry commits second");
+
+        @(posedge clk); #1;
+        commit_ready = 0;
+
+        check(!commit_valid, "ROB is empty after both commits");
+
+        // Allocate two new entries
+        @(negedge clk);
+        alloc_en = 1;
+        alloc_arch_dst = 3;
+        alloc_phys_dst = 34;
+
+        @(posedge clk); #1;
+        alloc_arch_dst = 4;
+        alloc_phys_dst = 35;
+
+        @(posedge clk); #1;
+        alloc_en = 0;
+
+        // Assert flush
+        @(negedge clk);
+        flush = 1;
+        #1;
+
+        check(!alloc_ready, "Allocation disabled during flush");
+        check(!commit_valid, "Commit disabled during flush");
+
+        @(posedge clk); #1;
+        flush = 0;
+		#1;
+      
+        check(!commit_valid, "ROB is empty after flush");
+ $display("DEBUG: flush=%b, count=%0d, tail=%0d, alloc_ready=%b,alloc_id=%0d",
+         flush, rob.count, rob.tail, alloc_ready, alloc_id);
+      	
+        check(alloc_ready && alloc_id == 0,
+              "ROB pointers reset after flush");
+
+        // Prove ROB works after flush
+        @(negedge clk);
+        alloc_en = 1;
+        alloc_arch_dst = 5;
+        alloc_phys_dst = 36;
+
+        @(posedge clk); #1;
+        alloc_en = 0;
+
+        @(negedge clk);
+        complete_en = 1;
+        complete_id = 0;
+        complete_value = 500;
+
+        @(posedge clk); #1;
+        complete_en = 0;
+
+        check(commit_valid && commit_id == 0 && commit_value == 500,
+              "New instruction completes after flush");
+
+        @(negedge clk);
+        commit_ready = 1;
+
+        @(posedge clk); #1;
+        commit_ready = 0;
+
+        check(!commit_valid, "New instruction commits after flush");
+
+        $display("--------------------------------");
+        if (errors == 0)
+            $display("ALL ROB FLUSH RECOVERY TESTS PASSED!");
+        else
+            $display("TESTS FAILED: %0d errors", errors);
+
+        $finish;
     end
-  endtask
-
-  initial begin
-
-    clk = 0;
-    reset = 1;
-    flush = 0;
-    errors = 0;
-
-    alloc_en = 0;
-    alloc_en2 = 0;
-
-    free_en = 0;
-    free_en2 = 0;
-    free_tag = 0;
-    free_tag2 = 0;
-    used_tag = 0;
-    used_tag2 = 0;
-
-    rs1 = 1;
-    rt1 = 2;
-    rd1 = 1;
-    rename_en1 = 0;
-    new_tag1 = 0;
-
-    rs2 = 1;
-    rt2 = 2;
-    rd2 = 2;
-    rename_en2 = 0;
-    new_tag2 = 0;
-
-    commit_en1 = 0;
-    commit_en2 = 0;
-    commit_rd1 = 0;
-    commit_rd2 = 0;
-    commit_tag1 = 0;
-    commit_tag2 = 0;
-
-    // =================================
-    // TEST 1: RESET
-    // =================================
-
-    repeat (2) @(posedge clk);
-    #1;
-    reset = 0;
-
-    check(ps1 == 1, "R1 initially maps to P1");
-    check(ps2 == 1, "R1 initially maps to P1 for instruction 2");
-
-    check(alloc_valid && alloc_tag == 32,
-          "First free physical register is P32");
-
-    // =================================
-    // TEST 2: COMMIT R1 -> P32
-    // =================================
-
-    @(negedge clk);
-
-    alloc_en = 1;
-    rename_en1 = 1;
-    new_tag1 = 32;
-
-    @(posedge clk);
-    #1;
-
-    alloc_en = 0;
-    rename_en1 = 0;
-
-    // Commit R1 -> P32.
-    // P1 is returned to the free list.
-    @(negedge clk);
-
-    commit_en1 = 1;
-    commit_rd1 = 1;
-    commit_tag1 = 32;
-
-    free_en = 1;
-    free_tag = 1;
-    used_tag = 32;
-
-    @(posedge clk);
-    #1;
-
-    commit_en1 = 0;
-    free_en = 0;
-
-    check(ps1 == 32,
-          "Committed mapping: R1 maps to P32");
-
-    check(alloc_valid && alloc_tag == 1,
-          "Old physical register P1 returned to the free list");
-
-    // =================================
-    // TEST 3: SPECULATIVE RENAME
-    // R1 -> P1
-    // =================================
-
-    @(negedge clk);
-
-    alloc_en = 1;
-    rename_en1 = 1;
-    new_tag1 = alloc_tag;
-
-    @(posedge clk);
-    #1;
-
-    alloc_en = 0;
-    rename_en1 = 0;
-
-    check(ps1 == 1,
-          "Speculative rename changes R1 to P1");
-
-    check(alloc_valid && alloc_tag == 33,
-          "P1 allocated and P33 is now the next free register");
-
-    // =================================
-    // TEST 4: FLUSH RECOVERY
-    // =================================
-
-    @(negedge clk);
-
-    flush = 1;
-
-    @(posedge clk);
-    #1;
-
-    flush = 0;
-
-    check(ps1 == 32,
-          "Flush restores committed R1 mapping to P32");
-
-    check(alloc_valid && alloc_tag == 1,
-          "Flush restores P1 to the free list");
-
-    // =================================
-    // TEST 5: ALLOCATION AFTER FLUSH
-    // =================================
-
-    @(negedge clk);
-
-    alloc_en = 1;
-
-    @(posedge clk);
-    #1;
-
-    alloc_en = 0;
-
-    check(alloc_valid && alloc_tag == 33,
-          "P1 allocated again and P33 is the next free register");
-
-    // =================================
-    // FINAL RESULTS
-    // =================================
-
-    $display("");
-    $display("======================================");
-
-    if (errors == 0)
-      $display("ALL FLUSH RECOVERY TESTS PASSED!");
-    else
-      $display("TESTS FAILED: %0d errors", errors);
-
-    $display("======================================");
-
-    $finish;
-
-  end
 
 endmodule
