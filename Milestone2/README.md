@@ -42,11 +42,11 @@ All 10 test cases passed in ModelSim.
 
 **Transcript:**
 
-![Dual Issue Transcript](<./screenshots/Screenshot 2026-12-27 150024.png>)
+![Dual Issue Transcript](<./Evidence/Screenshot 2026-12-27 150024.png>)
 
 **Waveform:**
 
-![Dual Issue Waveform](<./screenshots/Screenshot 2026-12-27 150547.png>)
+![Dual Issue Waveform](<./Evidence/Screenshot 2026-12-27 150547.png>)
 
 
 ---
@@ -121,27 +121,27 @@ All 10 testbench checks passed in ModelSim.
 <table>
   <tr>
     <td align="center">
-      <img src="./screenshots/Screenshot 2026-12-28 141144.png" width="100%">
+      <img src="./Evidence/Screenshot 2026-12-28 141144.png" width="100%">
       <br>Policy A – Older Slower & Policy B – Younger Faster
     </td>
     <td align="center">
-      <img src="./screenshots/Screenshot 2026-12-28 141154.png" width="100%">
+      <img src="./Evidence/Screenshot 2026-12-28 141154.png" width="100%">
       <br>Equal Latency Tests
     </td>
   </tr>
   <tr>
     <td align="center">
-      <img src="./screenshots/Screenshot 2026-12-28 141206.png" width="100%">
+      <img src="./Evidence/Screenshot 2026-12-28 141206.png" width="100%">
       <br>Older Faster Tests
     </td>
     <td align="center">
-      <img src="./screenshots/Screenshot 2026-12-28 141129.png" width="100%">
+      <img src="./Evidence/Screenshot 2026-12-28 141129.png" width="100%">
       <br>Zero Latency
     </td>
   </tr>
   <tr>
     <td colspan="2" align="center">
-      <img src="./screenshots/Screenshot 2026-12-28 141117.png" width="70%">
+      <img src="./Evidence/Screenshot 2026-12-28 141117.png" width="70%">
       <br>Single Slot Tests
     </td>
   </tr>
@@ -149,4 +149,4 @@ All 10 testbench checks passed in ModelSim.
 
 **Waveform:**
 
-![Completion Policy Waveform](<./screenshots/Screenshot 2026-12-28 140750.png>)
+![Completion Policy Waveform](<./Evidence/Screenshot 2026-12-28 140750.png>)
