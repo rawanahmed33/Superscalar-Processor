@@ -25,6 +25,7 @@ module reorder_buffer_tb;
     integer i;
 
     reorder_buffer rob (
+        .flush(1'b0),
         .clk(clk),
         .reset(reset),
         .alloc_en(alloc_en),

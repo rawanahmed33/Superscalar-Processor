@@ -190,6 +190,7 @@ module testbench;
     // --------------------------------------------------
 
     reorder_buffer ROB (
+        .flush(1'b0),
         .clk(clk),
         .reset(reset),
 

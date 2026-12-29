@@ -52,6 +52,7 @@ module integration_tb;
     reg [2:0] rob_map [0:3];
 
     reorder_buffer rob (
+        .flush(1'b0),
         .clk(clk),
         .reset(reset),
         .alloc_en(alloc_en),
