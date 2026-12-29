@@ -1,29 +1,104 @@
-# ECE447 – Design and Verification of a Superscalar Processor in Verilog
+# Design and Verification of a Superscalar Processor in Verilog
 
-This workspace groups the course project by milestone. Each milestone has its own RTL, testbench, documentation, and/or benchmark folders.
+A Verilog-based processor design developed for **ECE447 – Advanced Computer Architecture**.
 
-## Folder map
+## Project Overview
 
-- `Milestone1/` – ISA, single-issue five-stage pipeline foundation, forwarding/stall design and tests.
-- `Milestone2/` – dual-issue dependency/resource checks, FP ALU starter, Policies A and B.
-- `Milestone3/` – register renaming, physical register file, reservation station and ROB starter blocks for Policy C.
-- `Milestone4/` – benchmark/evaluation plan, results template and final report checklist.
-- `common/` – shared project notes and integration checklist.
+The project explores the design and verification of a processor across three architectural milestones, progressing from a scalar processor to a dual-issue architecture and finally to an out-of-order execution design with register renaming.
 
-## Important status note
+The final processor supports three execution policies:
 
-This is an organized project workspace and implementation starter, not a claim that the entire superscalar processor is already integrated or verified. The milestone RTL modules are building blocks. Integrate them into the top-level processor and run the testbenches in your simulator before reporting results. No simulation pass is claimed here.
+| Policy | Architecture | Execution Behavior |
+|---|---|---|
+| Policy A | Dual-issue | In-order issue and in-order completion |
+| Policy B | Dual-issue | In-order issue and out-of-order completion |
+| Policy C | Out-of-order | Register renaming and out-of-order execution |
 
-The Milestone 3 starter is modular and does not yet include complete dispatch/execute/commit integration, branch recovery, or all required course programs. Milestone 4 results are intentionally blank templates to be filled using measured simulation results.
+## Instruction Set Architecture
 
-## Suggested tools
+The processor uses a 32-bit instruction format with:
+- 32 architectural registers
+- R-type, I-type, and J-type instruction formats
+- Integer arithmetic and logical operations
+- Integer multiplication
+- Floating-point operations
+- Load and store instructions
+- Conditional branches and jumps
+- NOP and HALT instructions
 
-- Icarus Verilog + GTKWave, or ModelSim/Questa.
-- Use Verilog/SystemVerilog mode consistently (`iverilog -g2012` for Icarus).
+The instruction set includes standard MIPS-like encodings and custom encodings for selected operations.
 
-## Suggested workflow
+## Project Milestones
 
-1. Complete and verify Milestone 1 before extending its datapath.
-2. Reuse the Milestone 1 ISA and execution units in Milestone 2.
-3. Reuse Milestone 2 dual-fetch/decode and functional units in Milestone 3; add renaming, an instruction window and an ROB.
-4. Run identical benchmark programs under Policies A, B and C. Record cycles and IPC from actual simulator traces.
+### Milestone 1 – Scalar Processor
+
+Designed and verified a basic single-issue processor in Verilog.
+
+**Main components:**
+- Program Counter (PC)
+- Instruction Memory
+- Instruction Decoder and Control Unit
+- Register File
+- Arithmetic Logic Unit (ALU)
+- Data Memory
+- Write-back logic
+- Branch and jump handling
+
+
+
+### Milestone 2 – Dual-Issue Processor
+
+Extended the scalar architecture to support issuing up to two compatible instructions per cycle.
+
+**Main features:**
+- Dual-issue instruction handling
+- RAW, WAR, and WAW dependency detection
+- Execution resource conflict checking
+- Two integer ALUs
+- Floating-point ALU
+- Load/store unit
+- Two completion policies:
+  - Policy A: In-order completion
+  - Policy B: Out-of-order completion
+
+[View Milestone 2 README](./milestone2/README.md)
+
+### Milestone 3 – Out-of-Order Execution
+
+Introduced register renaming and dynamic instruction scheduling.
+
+**Main components:**
+- Register Alias Table (RAT)
+- Physical Register File (PRF)
+- Free List
+- Reservation Station
+- Reorder Buffer (ROB)
+- Execution and commit logic
+
+Instructions can execute when their operands and resources are ready, while retirement follows program order to preserve architectural correctness.
+
+[View Milestone 3 README](./milestone3/README.md)
+
+### Milestone 4 – Verification and Testing
+
+The processor was evaluated using Verilog testbenches and simulation waveforms.
+
+**Verification covers:**
+- Instruction execution and write-back
+- Dependency and resource conflict detection
+- Dual-issue behavior
+- In-order and out-of-order completion
+- Register renaming
+- Instruction scheduling
+- Branch handling
+- Reorder Buffer retirement
+- Final integration of the three policies
+
+**Benchmark programs include:**
+- Mixed integer and floating-point dependency tests
+- Register renaming tests
+- Bubble sort
+- Array processing
+- Loop-unrolled array processing
+
+Performance was evaluated using cycle count, CPI, IPC, and execution-unit utilization.
