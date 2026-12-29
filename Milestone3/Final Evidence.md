@@ -72,25 +72,7 @@ vsim -voptargs=+acc work.renaming_program_tb
 run -all
 ```
 
-```text
-# I1: R5 <- R1, #3   becomes  P32 <- P1, #3
-# I2: R7 <- R5, #1   becomes  P33 <- P32, #1
-# I3: R8 <- R9, R7    becomes  P34 <- P9, P33
-# I4: R7 <- R3, #2   becomes  P5 <- P3, #2
-# I5: R11 <- R1, #7   becomes  P7 <- P1, #7
-# I6: R12 <- R11, R10    becomes  P8 <- P7, P10
-# I7: R6 <- R12, R7    becomes  P35 <- P8, P5
-# I8: R9 <- R2, #66   becomes  P36 <- P2, #66
-# PASS: all 8 instructions committed
-# PASS: RAW dependencies are kept
-# PASS: WAW on R7 (I2, I4) removed
-# PASS: WAR on R7 (I3, I4) removed
-# PASS: WAR on R0/R9 (I3, I8) removed
-# PASS: final register values are correct
-# RENAMING PROGRAM TEST PASSED
-# ** Note: $finish    : tb/renaming_program_tb.v(84)
-#    Time: 420 ns  Iteration: 1  Instance: /renaming_program_tb
-```
+![Renaming transcript](policy_c_images/renaming_transcript.png)
 
 ![Renaming program waveform](policy_c_images/renaming_wave.png)
 
@@ -108,13 +90,7 @@ vsim -voptargs=+acc work.policy_c_core_tb
 run -all
 ```
 
-```text
-# Programs: 50  instructions checked: 4357
-# Branch flushes: 436  results finished before an older one: 4365
-# PASS: all commits match the reference model
-# ** Note: $finish    : tb/policy_c_core_tb.v(108)
-#    Time: 77640 ns  Iteration: 1  Instance: /policy_c_core_tb
-```
+![Reference transcript](policy_c_images/reference_transcript.png)
 
 ![Branch flush waveform](policy_c_images/reference_flush_wave.png)
 
@@ -127,26 +103,7 @@ vsim -voptargs=+acc work.reorder_buffer_tb
 run -all
 ```
 
-```text
-# Starting ROB tests...
-# PASS: Reset initializes ROB correctly
-# PASS: First allocation advances tail to entry 1
-# PASS: Second allocation advances tail to entry 2
-# PASS: Younger instruction cannot commit before older instruction
-# PASS: Older instruction becomes ready to commit with correct data
-# PASS: Younger instruction commits second with correct data
-# PASS: ROB becomes empty after both commits
-# PASS: ROB becomes full after eight allocations
-# PASS: Allocation is rejected when ROB is full
-# PASS: Completed head entry becomes ready to commit
-# PASS: Commit frees an entry and allows allocation
-# PASS: Tail advances correctly after reallocation
-# PASS: New instruction cannot commit before completion
-# --------------------------------
-# ALL TESTS PASSED. Errors: 0
-# ** Note: $finish    : tb/reorder_buffer_tb.v(194)
-#    Time: 206 ns  Iteration: 0  Instance: /reorder_buffer_tb
-```
+![Reorder buffer transcript](policy_c_images/rob_transcript.png)
 
 ![Reorder buffer waveform](policy_c_images/rob_wave.png)
 
@@ -159,27 +116,7 @@ vsim -voptargs=+acc work.reservation_station_tb
 run -all
 ```
 
-```text
-# Starting Reservation Station tests...
-# PASS: Reset clears the station
-# PASS: erands are accepted at insertion
-# PASS: Issued instruction is removed
-# PASS: truction waits for both operands
-# PASS: n still waits for second operand
-# PASS: broadcasts wake up both operands
-# PASS: dy instruction is selected first
-# PASS: tion is selected after the first
-# PASS: comes full after four insertions
-# PASS: ejected when the station is full
-# PASS: ng entry 1 makes space available
-# PASS: n is inserted into cleared entry
-# PASS: can be issued from cleared entry
-# PASS:  all reservation station entries
-# --------------------------------
-# ALL TESTS PASSED. Errors: 0
-# ** Note: $finish    : tb/reservation_station_tb.v(241)
-#    Time: 207 ns  Iteration: 0  Instance: /reservation_station_tb
-```
+![Reservation station transcript](policy_c_images/rs_transcript.png)
 
 ![Reservation station waveform](policy_c_images/rs_wave.png)
 
@@ -192,25 +129,7 @@ vsim -voptargs=+acc work.rob_flush_recovery_tb
 run -all
 ```
 
-```text
-# PASS: ROB resets correctly
-# PASS: Second allocation receives ID 1
-# PASS: Younger entry cannot commit first
-# PASS: Older entry commits first
-# PASS: Younger entry commits second
-# PASS: ROB is empty after both commits
-# PASS: Allocation disabled during flush
-# PASS: Commit disabled during flush
-# PASS: ROB is empty after flush
-# DEBUG: flush=0, count=0, tail=0, alloc_ready=1,alloc_id=0
-# PASS: ROB pointers reset after flush
-# PASS: New instruction completes after flush
-# PASS: New instruction commits after flush
-# --------------------------------
-# ALL ROB FLUSH RECOVERY TESTS PASSED!
-# ** Note: $finish    : tb/flush_recovery_tb.v(182)
-#    Time: 146 ns  Iteration: 0  Instance: /rob_flush_recovery_tb
-```
+![Flush transcript](policy_c_images/flush_transcript.png)
 
 ![Flush recovery waveform](policy_c_images/flush_wave.png)
 
