@@ -1,0 +1,19 @@
+ADDI R1, R0, 0
+ADDI R2, R0, 256
+ADDI R3, R0, 1
+loop:
+LW   R4, 0(R1)
+ADD  R4, R4, R3
+SW   R4, 0(R1)
+LW   R5, 4(R1)
+ADD  R5, R5, R3
+SW   R5, 4(R1)
+LW   R6, 8(R1)
+ADD  R6, R6, R3
+SW   R6, 8(R1)
+LW   R7, 12(R1)
+ADD  R7, R7, R3
+SW   R7, 12(R1)
+ADDI R1, R1, 16
+BNE  R1, R2, loop
+HALT
