@@ -8,6 +8,7 @@ module reorder_buffer #(parameter N=8, TAGW=6, IDXW=3)(
     input wire alloc_en,
     input wire [TAGW-1:0] alloc_arch_dst,
     input wire [TAGW-1:0] alloc_phys_dst,
+    input wire [TAGW-1:0] alloc_old_dst,   // register this instruction replaces
     output reg alloc_ready,
     output reg [IDXW-1:0] alloc_id,
     input wire complete_en,
@@ -18,12 +19,15 @@ module reorder_buffer #(parameter N=8, TAGW=6, IDXW=3)(
     output reg [IDXW-1:0] commit_id,
     output reg [31:0] commit_value,
     output reg [TAGW-1:0] commit_arch_dst,
-    output reg [TAGW-1:0] commit_phys_dst
+    output reg [TAGW-1:0] commit_phys_dst,
+    output reg [TAGW-1:0] commit_old_dst   // goes back to the free list
 );
 
     reg valid[0:N-1], done[0:N-1];
     reg [31:0] value[0:N-1];
     reg [TAGW-1:0] archdst[0:N-1], physdst[0:N-1];
+
+    reg [TAGW-1:0] olddst[0:N-1];
 
     reg [IDXW-1:0] head, tail;
     reg [IDXW:0] count;
@@ -40,6 +44,7 @@ module reorder_buffer #(parameter N=8, TAGW=6, IDXW=3)(
         commit_value = value[head];
         commit_arch_dst = archdst[head];
         commit_phys_dst = physdst[head];
+        commit_old_dst = olddst[head];
     end
 
     always @(posedge clk) begin
@@ -69,6 +74,7 @@ module reorder_buffer #(parameter N=8, TAGW=6, IDXW=3)(
                 done[tail] <= 0;
                 archdst[tail] <= alloc_arch_dst;
                 physdst[tail] <= alloc_phys_dst;
+                olddst[tail] <= alloc_old_dst;
                 tail <= (tail == N-1) ? 0 : tail+1'b1;
             end
 

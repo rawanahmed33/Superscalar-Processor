@@ -1,5 +1,6 @@
 module reservation_station #(parameter N=4, TAGW=6, OPW=4, IDXW=2)(
  input wire clk, reset,
+ input wire flush,    // wrong branch: remove every waiting instruction
 
  input wire insert_en,
  input wire [OPW-1:0] insert_op,
@@ -71,6 +72,9 @@ module reservation_station #(parameter N=4, TAGW=6, OPW=4, IDXW=2)(
    end
 
   end
+
+  if(flush)
+   issue_valid = 0;
  end
 
  // Update reservation station entries
@@ -82,6 +86,11 @@ module reservation_station #(parameter N=4, TAGW=6, OPW=4, IDXW=2)(
     r1[i_seq] <= 0;
     r2[i_seq] <= 0;
    end
+  end
+
+  else if(flush) begin
+   for(i_seq=0; i_seq<N; i_seq=i_seq+1)
+    valid[i_seq] <= 0;
   end
 
   else begin
